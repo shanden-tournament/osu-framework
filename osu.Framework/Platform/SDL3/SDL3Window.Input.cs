@@ -544,6 +544,23 @@ namespace osu.Framework.Platform.SDL3
 
         private void handleKeymapChangedEvent() => KeymapChanged?.Invoke();
 
+        private void handlePenProximityEvent(SDL_PenProximityEvent evtPenProximity)
+        {
+            switch (evtPenProximity.type)
+            {
+                case SDL_EventType.SDL_EVENT_PEN_PROXIMITY_IN:
+                    pensInWindow++;
+                    break;
+
+                case SDL_EventType.SDL_EVENT_PEN_PROXIMITY_OUT:
+                    pensInWindow--;
+                    break;
+            }
+
+            Debug.Assert(pensInWindow >= 0);
+            updateCursorInWindow();
+        }
+
         private void handlePenMotionEvent(SDL_PenMotionEvent evtPenMotion)
         {
             var deviceType = evtPenMotion.device_type.ToTabletPenDeviceType();
@@ -600,43 +617,6 @@ namespace osu.Framework.Platform.SDL3
             }
         }
 
-        private void mouseButtonFromPen(bool pressed, byte penButton, out MouseButton button, out SDL_MouseButtonFlags buttonFlag)
-        {
-            switch (penButton)
-            {
-                case 0:
-                    button = MouseButton.Left;
-                    buttonFlag = SDL_MouseButtonFlags.SDL_BUTTON_LMASK;
-                    break;
-
-                case 1:
-                    button = MouseButton.Right;
-                    buttonFlag = SDL_MouseButtonFlags.SDL_BUTTON_RMASK;
-                    break;
-
-                case 2:
-                    button = MouseButton.Middle;
-                    buttonFlag = SDL_MouseButtonFlags.SDL_BUTTON_MMASK;
-                    break;
-
-                case 3:
-                    button = MouseButton.Button1;
-                    buttonFlag = SDL_MouseButtonFlags.SDL_BUTTON_X1MASK;
-                    break;
-
-                case 4:
-                    button = MouseButton.Button2;
-                    buttonFlag = SDL_MouseButtonFlags.SDL_BUTTON_X2MASK;
-                    break;
-
-                default:
-                    Logger.Log($"unknown pen button index: {penButton}, ignoring...");
-                    button = MouseButton.Button3;
-                    buttonFlag = 0;
-                    break;
-            }
-        }
-
         #endregion
 
         /// <summary>
@@ -667,16 +647,6 @@ namespace osu.Framework.Platform.SDL3
         }
 
         #region Events
-
-        /// <summary>
-        /// Invoked when the mouse cursor enters the window.
-        /// </summary>
-        public event Action? MouseEntered;
-
-        /// <summary>
-        /// Invoked when the mouse cursor leaves the window.
-        /// </summary>
-        public event Action? MouseLeft;
 
         /// <summary>
         /// Invoked when the user scrolls the mouse wheel over the window.
